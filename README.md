@@ -1,5 +1,11 @@
 # composelint
 
+[![ci](https://github.com/xuange-hu/composelint/actions/workflows/ci.yml/badge.svg)](https://github.com/xuange-hu/composelint/actions/workflows/ci.yml)
+[![python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-3776ab)](pyproject.toml)
+[![dependencies](https://img.shields.io/badge/dependencies-0-2ea44f)](pyproject.toml)
+[![rules](https://img.shields.io/badge/rules-15-8a2be2)](docs/rules.md)
+
+
 **A compose file is where container isolation ends.** One line — `privileged: true`,
 a mounted socket, a bind-mounted `/etc` — turns "a container" into "a process on
 the host with extra steps". `composelint` reads the file and tells you which lines
