@@ -1,6 +1,7 @@
 """The CLI is the product; test it the way a person uses it."""
 
 import json
+import os
 import subprocess
 import tempfile
 import sys
@@ -12,8 +13,11 @@ FIXTURES = Path(__file__).parent / "fixtures"
 
 
 def run(*args, cwd=None):
-    env = {"PYTHONPATH": str(ROOT / "src"), "PATH": "/usr/bin:/bin",
-           "PYTHONIOENCODING": "utf-8"}
+    # Copy the environment: a hand-built dict without SystemRoot makes python.exe
+    # fail to start on Windows, and the failure looks like an empty stdout.
+    env = os.environ.copy()
+    env["PYTHONPATH"] = str(ROOT / "src")
+    env["PYTHONIOENCODING"] = "utf-8"
     return subprocess.run(
         [sys.executable, "-m", "composelint", *args],
         capture_output=True,
