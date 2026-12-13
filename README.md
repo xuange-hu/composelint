@@ -10,7 +10,7 @@ scanning.
 
 ```console
 $ composelint scan .
-composelint 0.1.0 · 1 files · 21 findings
+composelint 0.2.0 · 1 files · 21 findings
 tests/fixtures/docker-compose.yml
      4  W  CMP008  image `ghcr.io/acme/api` is not pinned to a version; the bytes you reviewed are not the bytes that will run next week.  [api]
      4  N  CMP012  no `user:` — the container runs as whatever the image defaults to, which is root for most public images.  [api]
@@ -58,6 +58,18 @@ composelint rules                                   # every rule, and why it exi
 
 Exit codes: `0` clean, `1` findings at or above `--fail-on` (default `error`),
 `2` usage or parse error.
+
+### Adopting it on a repo that already has findings
+
+```bash
+composelint scan . --write-baseline .composelint-baseline.json --fail-on none
+composelint scan . --baseline .composelint-baseline.json --fail-on error
+```
+
+The baseline holds rule + file + message per entry, not line numbers, so
+reformatting the file keeps it valid. Commit it and review it like any other
+file — an accepted finding with no reason next to it is one nobody will ever
+remove.
 
 ### In GitHub Actions
 
@@ -139,7 +151,7 @@ health on a file it did not understand.
 
 ## Roadmap
 
-- [ ] `--baseline` file, so a repo with pre-existing findings can gate on new ones
+- [x] `--baseline` file, so a repo with pre-existing findings can gate on new ones
 - [ ] resolve `extends:` and anchors, then re-scan (the honest version of the
       limitation above)
 - [ ] `composelint explain CMP002` with the escape path written out

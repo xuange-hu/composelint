@@ -8,7 +8,7 @@
 
 ```console
 $ composelint scan .
-composelint 0.1.0 · 1 files · 21 findings
+composelint 0.2.0 · 1 files · 21 findings
 tests/fixtures/docker-compose.yml
      5  E  CMP001  `privileged: true` gives the container every capability and every host device; escaping it is one `mount` away.  [api]
     14  E  CMP002  the host runtime socket is mounted (/var/run/docker.sock); whoever controls this container controls the host daemon.  [api]
@@ -36,6 +36,15 @@ composelint scan . --fail-on warning        # 更严格的闸门
 composelint scan . --format sarif > out.sarif
 composelint rules                           # 列出 15 条规则和各自的理由
 ```
+
+存量问题多的仓库也能落地：
+
+```bash
+composelint scan . --write-baseline .composelint-baseline.json --fail-on none   # 接受现状
+composelint scan . --baseline .composelint-baseline.json --fail-on error        # 从此只看新增
+```
+
+指纹是"规则 + 文件 + 消息"，不含行号，格式化不会让整个 baseline 复活。
 
 退出码：`0` 干净，`1` 命中 `--fail-on` 及以上（默认 `error`），`2` 用法或解析错误。
 

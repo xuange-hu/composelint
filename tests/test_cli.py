@@ -2,6 +2,7 @@
 
 import json
 import subprocess
+import tempfile
 import sys
 import unittest
 from pathlib import Path
@@ -79,6 +80,29 @@ class Scan(unittest.TestCase):
         self.assertIn("no compose files", result.stderr)
 
 
+class Baseline(unittest.TestCase):
+    def test_write_then_gate(self):
+        with tempfile.TemporaryDirectory() as folder:
+            store = Path(folder) / "baseline.json"
+            written = run("scan", str(FIXTURES / "docker-compose.yml"),
+                          "--write-baseline", str(store))
+            self.assertEqual(written.returncode, 0, written.stderr)
+            self.assertIn("recorded 21 findings", written.stdout)
+
+            gated = run("scan", str(FIXTURES / "docker-compose.yml"),
+                        "--baseline", str(store), "--fail-on", "error")
+            self.assertEqual(gated.returncode, 0, gated.stdout)
+            self.assertIn("21 suppressed by baseline", gated.stdout)
+
+    def test_a_new_finding_still_fails_the_gate(self):
+        with tempfile.TemporaryDirectory() as folder:
+            store = Path(folder) / "baseline.json"
+            run("scan", str(FIXTURES / "docker-compose.hardened.yml"), "--write-baseline", str(store))
+            gated = run("scan", str(FIXTURES / "docker-compose.yml"),
+                        "--baseline", str(store), "--fail-on", "error")
+            self.assertEqual(gated.returncode, 1)
+
+
 class Rules(unittest.TestCase):
     def test_rules_subcommand_lists_every_rule(self):
         result = run("rules", "--format", "json")
@@ -87,8 +111,10 @@ class Rules(unittest.TestCase):
         self.assertTrue(all(item["fix"] for item in payload))
 
     def test_version(self):
+        from composelint import __version__
+
         result = run("--version")
-        self.assertIn("composelint 0.1.0", result.stdout)
+        self.assertIn(f"composelint {__version__}", result.stdout)
 
 
 if __name__ == "__main__":

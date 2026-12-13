@@ -6,7 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import __about__, report
+from . import __about__, baseline, report
 from .model import load
 from .rules import LEVEL_RANK, RULE_ORDER, RULES, scan
 
@@ -51,6 +51,9 @@ def build_parser() -> argparse.ArgumentParser:
     scan_cmd.add_argument("--format", choices=("text", "json", "sarif"), default="text")
     scan_cmd.add_argument("--fail-on", choices=("error", "warning", "note", "none"), default="error")
     scan_cmd.add_argument("--only", action="append", default=[], help="limit to these rule ids")
+    scan_cmd.add_argument("--baseline", metavar="FILE", help="ignore findings recorded in this file")
+    scan_cmd.add_argument("--write-baseline", metavar="FILE",
+                          help="record everything found now, then report nothing as new")
 
     rules_cmd = sub.add_parser("rules", help="list every rule with its reasoning")
     rules_cmd.add_argument("--format", choices=("text", "json"), default="text")
@@ -76,10 +79,8 @@ def run_scan(args) -> int:
         print("composelint: no compose files found", file=sys.stderr)
         return 2
 
-    total = []
-    text_blocks = []
-    json_docs = []
-    sarif_runs = []
+    pairs = []
+    per_file = {}
     for path in files:
         label = _relativize(path)
         try:
@@ -88,25 +89,49 @@ def run_scan(args) -> int:
             print(f"composelint: {label}: {error}", file=sys.stderr)
             return 2
         findings = scan(compose, args.only)
-        total.extend(findings)
-        text_blocks.append(report.text(label, findings))
-        json_docs.append(report.json_document(label, findings))
-        sarif_runs.append(report.sarif(label, findings, RULES))
+        per_file[label] = findings
+        pairs.extend((label, finding) for finding in findings)
+
+    suppressed = 0
+    if args.write_baseline:
+        baseline.write(Path(args.write_baseline), [(label, finding, "") for label, finding in pairs],
+                       label_of=lambda label: label)
+        print(f"composelint: recorded {len(pairs)} findings in {args.write_baseline}")
+        return 0
+
+    if args.baseline:
+        accepted = baseline.load(Path(args.baseline))
+        pairs, accepted_hits = baseline.apply(pairs, accepted)
+        suppressed = len(accepted_hits)
+        kept = {label: [] for label in per_file}
+        for label, finding in pairs:
+            kept.setdefault(label, []).append(finding)
+        per_file = kept
+
+    total = [finding for _, finding in pairs]
 
     if args.format == "text":
-        header = (f"composelint {__about__.__version__} · {len(files)} files · "
-                  f"{len(total)} findings")
-        print(header)
-        for block in text_blocks:
-            print(block, end="")
-        print(report.summary_line(total))
+        print(f"composelint {__about__.__version__} · {len(files)} files · {len(total)} findings")
+        for label in per_file:
+            block = report.text(label, per_file[label])
+            if block:
+                print(block, end="")
+        line = report.summary_line(total)
+        if suppressed:
+            line += f" · {suppressed} suppressed by baseline"
+        print(line)
     elif args.format == "json":
-        if len(json_docs) == 1:
-            print(report.dumps(json_docs[0]), end="")
+        docs = [report.json_document(label, per_file[label]) for label in per_file]
+        for doc in docs:
+            doc["suppressed"] = suppressed
+        if len(docs) == 1:
+            print(report.dumps(docs[0]), end="")
         else:
-            print(report.dumps({"tool": "composelint", "files": json_docs}), end="")
+            print(report.dumps({"tool": "composelint", "files": docs,
+                                "suppressed": suppressed}), end="")
     else:
-        merged = sarif_runs[0] if len(sarif_runs) == 1 else _merge(sarif_runs)
+        runs = [report.sarif(label, per_file[label], RULES) for label in per_file]
+        merged = runs[0] if len(runs) == 1 else _merge(runs)
         print(report.dumps(merged), end="")
 
     if args.fail_on == "none" or not total:
