@@ -11,7 +11,8 @@ FIXTURES = Path(__file__).parent / "fixtures"
 
 
 def run(*args, cwd=None):
-    env = {"PYTHONPATH": str(ROOT / "src"), "PATH": "/usr/bin:/bin"}
+    env = {"PYTHONPATH": str(ROOT / "src"), "PATH": "/usr/bin:/bin",
+           "PYTHONIOENCODING": "utf-8"}
     return subprocess.run(
         [sys.executable, "-m", "composelint", *args],
         capture_output=True,
@@ -19,6 +20,7 @@ def run(*args, cwd=None):
         encoding="utf-8",
         cwd=cwd or ROOT,
         env=env,
+        timeout=120,
     )
 
 

@@ -129,7 +129,23 @@ def _merge(runs):
     return base
 
 
+def _utf8_streams() -> None:
+    """Windows consoles default to cp1252, which cannot encode the report.
+
+    The alternative is ASCII-only output, and that would make the product worse
+    everywhere to fix one platform.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            try:
+                reconfigure(encoding="utf-8")
+            except (ValueError, OSError):  # already written to, or not a tty
+                pass
+
+
 def main(argv=None) -> int:
+    _utf8_streams()
     parser = build_parser()
     args = parser.parse_args(argv)
     if args.command in (None, "scan"):
