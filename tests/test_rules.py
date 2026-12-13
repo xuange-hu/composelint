@@ -86,6 +86,16 @@ class FalsePositiveGuards(unittest.TestCase):
         self.assertEqual(findings, [])
 
 
+class StandarDMounts(unittest.TestCase):
+    """`/etc/localtime` is not a hint that someone is careless."""
+
+    def test_clock_and_resolver_mounts_are_not_findings(self):
+        doc = Path(__file__).parent / "fixtures" / "docker-compose.standard-mounts.yml"
+        rules = {item.rule for item in scan(load(doc))}
+        self.assertNotIn("CMP011", rules)
+        self.assertIn("CMP002", rules, "a socket is still a socket")
+
+
 class Placeholders(unittest.TestCase):
     def test_substituted_and_placeholder_values_are_not_findings(self):
         findings = findings_for("docker-compose.yml", "CMP009")

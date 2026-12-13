@@ -42,6 +42,12 @@ composelint rules                           # 列出 15 条规则和各自的理
 `examples/stack/docker-compose.yml` 是一份**能过闸门**的栈（read_only + cap_drop + secrets +
 loopback 端口），`tests/fixtures/docker-compose.yml` 是故意写坏的对照，两者都进测试。
 
+## 跑过真实文件
+
+[docs/REAL-SCAN.md](docs/REAL-SCAN.md)：Docker、Nextcloud、Immich 四个生产级 compose 文件，
+逐条给出命中与行号——Docker 官方示例里 3 处明文口令、Nextcloud 反向代理示例里 2 处挂载
+runtime socket，以及这次实测暴露并修掉的一个误报（`/etc/localtime`）。
+
 ## 15 条规则
 
 `CMP001` privileged · `CMP002` 挂载 runtime socket · `CMP003` 挂载宿主机 `/` ·

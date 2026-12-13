@@ -65,6 +65,11 @@ _SENSITIVE_PORTS = {2375: "docker daemon", 2376: "docker daemon", 5432: "postgre
 _SENSITIVE_HOST_PATHS = ("/etc", "/var/run", "/run", "/root", "/boot", "/proc", "/sys",
                          ".ssh", "/var/lib/docker")
 
+# Standard single-file mounts that are single files for a reason: the container
+# needs the host's clock, hostname or resolver, and there is no secret in them.
+_BENIGN_HOST_FILES = {"/etc/localtime", "/etc/timezone", "/etc/hosts", "/etc/hostname",
+                      "/etc/resolv.conf"}
+
 
 def _finding(rule: str, level: str, line: int, service: str, message: str, fix: str) -> Finding:
     return Finding(rule, level, line, service, message, fix)
@@ -214,6 +219,8 @@ def sensitive_bind(service: Service) -> Iterator[Finding]:
     for mount in service.mounts:
         if not mount.is_bind or mount.source.endswith(".sock"):
             continue  # CMP002 owns runtime sockets; two findings for one byte is noise
+        if mount.source in _BENIGN_HOST_FILES:
+            continue  # clock, hostname, resolver: no secrets behind these
         for prefix in _SENSITIVE_HOST_PATHS:
             if mount.source == prefix or mount.source.startswith(prefix + "/"):
                 writable = not mount.raw.endswith(":ro")
@@ -237,8 +244,8 @@ def runs_as_root(service: Service) -> Iterator[Finding]:
     elif not user:
         yield _finding(
             "CMP012", NOTE, service.line_of("image"), service.name,
-            "no `user:` — the container runs as whatever the image defaults to, which is "
-            "root for most public images.",
+            "no `user:` — the uid is whatever the image defaults to, so the answer changes "
+            "silently when the tag does.",
             "Set `user:` explicitly so the answer does not depend on a tag you might bump.",
         )
 

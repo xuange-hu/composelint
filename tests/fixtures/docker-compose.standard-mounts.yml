@@ -1,0 +1,12 @@
+services:
+  api:
+    image: ghcr.io/acme/api:1.2.3
+    read_only: true
+    user: "1000:1000"
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "true"]
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - /etc/hosts:/etc/hosts:ro
+      - /var/run/docker.sock:/var/run/docker.sock

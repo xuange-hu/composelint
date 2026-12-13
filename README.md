@@ -73,6 +73,14 @@ The composite action in this repo wraps it, including the SARIF upload:
     sarif_file: composelint.sarif
 ```
 
+## It has been run on real files
+
+[docs/REAL-SCAN.md](docs/REAL-SCAN.md) — four production compose files from
+Docker, Nextcloud and Immich, with every finding and line number: three
+plaintext passwords in Docker's own sample stack, two runtime-socket mounts in
+Nextcloud's nginx-proxy example, and one false positive this exercise produced
+(`/etc/localtime`) that is now a test.
+
 ## The rules
 
 Fifteen, each one tied to a specific way containment fails. `composelint rules`
