@@ -86,6 +86,29 @@ class FalsePositiveGuards(unittest.TestCase):
         self.assertEqual(findings, [])
 
 
+class Inheritance(unittest.TestCase):
+    """A service that inherits a setting has that setting."""
+
+    def test_anchor_merge_is_expanded(self):
+        findings = scan(load(FIXTURES / "docker-compose.extends.yml"))
+        rules = {item.rule for item in findings}
+        self.assertNotIn("CMP007", rules, "no-new-privileges came from the anchor")
+        self.assertNotIn("CMP014", rules, "read_only came from the anchor")
+        self.assertNotIn("CMP012", rules, "user came from the anchor")
+
+    def test_extends_inherits_dangerous_settings(self):
+        findings = scan(load(FIXTURES / "docker-compose.extends-child.yml"))
+        rules = {item.rule for item in findings}
+        self.assertIn("CMP001", rules, "privileged came from the parent file")
+        self.assertIn("CMP004", rules, "network_mode came from the parent file")
+
+    def test_extends_in_the_same_file(self):
+        doc = FIXTURES / "docker-compose.extends.yml"
+        findings = scan(load(doc))
+        worker = [item for item in findings if item.service == "worker"]
+        self.assertTrue(all(item.rule != "CMP001" for item in worker))
+
+
 class StandarDMounts(unittest.TestCase):
     """`/etc/localtime` is not a hint that someone is careless."""
 

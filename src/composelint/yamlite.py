@@ -195,6 +195,7 @@ class _Parser:
     def __init__(self, lines):
         self.lines = lines  # [(indent, content, lineno, raw)]
         self.index = 0
+        self.anchors: Dict[str, Node] = {}
 
     def parse_block(self, indent: int) -> Node:
         if self.index >= len(self.lines):
@@ -263,20 +264,33 @@ class _Parser:
             key, rest = _split_key(content, lineno)
             self._last_line = lineno
             children[key] = self.parse_value(rest, indent, lineno)
-        return Node(None, start_line, "mapping", children)
+        return Node(None, start_line, "mapping", _expand_merges(children))
 
     def parse_value(self, rest: str, indent: int, lineno: int) -> Node:
         if rest[:1] in ("|", ">"):
             return self.parse_block_scalar(rest, indent, lineno)
+        anchor = None
         if rest.startswith("&"):
             # An anchor decorates the value; the value itself is often a nested block.
-            rest = rest.split(None, 1)[1] if " " in rest else ""
+            parts = rest.split(None, 1)
+            anchor = parts[0][1:]
+            rest = parts[1] if len(parts) > 1 else ""
+        if anchor is not None:
+            value = self._value_of(rest, indent, lineno)
+            self.anchors[anchor] = value
+            return value
+        return self._value_of(rest, indent, lineno)
+
+    def _value_of(self, rest: str, indent: int, lineno: int) -> Node:
         if rest:
             if rest.startswith("[") and rest.endswith("]"):
                 items = _flow_sequence(rest, lineno)
                 return Node(None, lineno, "sequence",
                             [Node(item, lineno, "scalar") for item in items])
             if rest.startswith("*"):
+                name = rest[1:].strip()
+                if name in self.anchors:
+                    return _copy(self.anchors[name])
                 return Node(None, lineno, "scalar")
             return Node(_unquote(rest), lineno, "scalar")
         # nothing on the key line: either a nested block or an empty value
@@ -298,6 +312,39 @@ class _Parser:
             self.index += 1
         joiner = "\n" if header.startswith("|") else " "
         return Node(joiner.join(parts), lineno, "scalar")
+
+
+def _copy(node: Node) -> Node:
+    if node.kind == "mapping":
+        return Node(node.value, node.line, "mapping", {k: _copy(v) for k, v in node.children.items()})
+    if node.kind == "sequence":
+        return Node(node.value, node.line, "sequence", [_copy(item) for item in node.children])
+    return Node(node.value, node.line, "scalar")
+
+
+def _expand_merges(children: Dict[str, Node]) -> Dict[str, Node]:
+    """Apply ``<<: *base``: base keys first, the child's own keys win.
+
+    Compose files use this to share a hardened default block across services,
+    which is exactly the case where a scanner that ignores merges reports
+    "clean" on a service that inherits ``privileged: true``.
+    """
+    merged: Dict[str, Node] = {}
+    own = {key: value for key, value in children.items() if key != "<<"}
+    for key in ("<<",):
+        source = children.get(key)
+        if source is None:
+            continue
+        for base in source.as_list():
+            if base.kind != "mapping":
+                continue
+            for base_key, base_value in base.items():
+                if base_key == "<<":
+                    continue
+                merged.setdefault(base_key, base_value)
+    for key, value in own.items():
+        merged[key] = value
+    return merged
 
 
 def loads(text: str) -> Node:

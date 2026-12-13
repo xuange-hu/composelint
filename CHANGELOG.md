@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.0 — 2026-12-14
+
+**Inheritance counts.** This closes the limitation the README used to lead with.
+
+- `<<: *anchor` merge keys are expanded, so a service that inherits a hardened
+  base is judged on what it actually gets — and a service that inherits
+  `privileged: true` is reported as privileged instead of passing silently.
+- `extends:` is resolved, same file or `extends: {file: …, service: …}`, with a
+  cycle raising a named error rather than recursing until the stack dies.
+- Merged fields keep the line number they came from, so a finding still points at
+  the line a person wrote.
+- 49 tests (was 46).
+
 ## 0.2.0 — 2026-12-14
 
 **A repository with history can turn the gate on today.**

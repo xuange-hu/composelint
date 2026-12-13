@@ -69,8 +69,9 @@ class Scan(unittest.TestCase):
         result = run("scan", str(FIXTURES), "--format", "json", "--fail-on", "none")
         payload = json.loads(result.stdout)
         names = {item["file"] for item in payload["files"]}
-        self.assertEqual(len(names), 4)
         self.assertTrue(any(name.endswith("hardened.yml") for name in names))
+        self.assertTrue(any(name.endswith("docker-compose.yml") for name in names))
+        self.assertGreaterEqual(len(names), 4)
 
     def test_only_filter(self):
         result = run("scan", str(FIXTURES / "docker-compose.yml"), "--only", "CMP001",

@@ -181,13 +181,76 @@ def _service(name: str, node: Node) -> Service:
     return service
 
 
-def load(path: Path) -> Compose:
+def _merge_nodes(base: Node, child: Node) -> Node:
+    """Child wins, field by field. Lines stay with the node they came from."""
+    if base is None or base.kind != "mapping" or child.kind != "mapping":
+        return child
+    children = dict(base.children)
+    for key, value in child.items():
+        if key == "extends":
+            continue
+        children[key] = value
+    return Node(child.value, child.line, "mapping", children)
+
+
+class _Resolver:
+    """Resolve `extends:` — same file or `file:` reference, recursively.
+
+    A service that inherits `privileged: true` from its parent is privileged;
+    refusing to say so is the one failure mode a config scanner cannot have.
+    """
+
+    def __init__(self):
+        self.raw: Dict[Path, Dict[str, Node]] = {}
+
+    def services(self, path: Path) -> Dict[str, Node]:
+        from .yamlite import load_path
+
+        key = path.resolve()
+        if key not in self.raw:
+            root = load_path(path)
+            services = root.get("services")
+            self.raw[key] = (
+                {name: node for name, node in services.items()}
+                if services is not None and services.kind == "mapping"
+                else {}
+            )
+        return self.raw[key]
+
+    def resolve(self, path: Path, name: str, stack: tuple = ()) -> Node:
+        key = (path.resolve(), name)
+        if key in stack:
+            raise ValueError(f"extends cycle: {' -> '.join(item[1] for item in stack + (key,))}")
+        node = self.services(path)[name]
+        extends = node.get("extends") if node.kind == "mapping" else None
+        if extends is None:
+            return node
+        if extends.kind == "mapping":
+            service = extends.get("service")
+            target_name = service.as_text() if service is not None else ""
+            target_file = extends.get("file")
+            target = (path.parent / target_file.as_text()) if target_file is not None else path
+        else:
+            target_name = extends.as_text()
+            target = path
+        if not target_name:
+            return node
+        if not target.exists():
+            raise ValueError(f"{path.name}: extends refers to {target.name}, which does not exist")
+        base = self.resolve(target, target_name, stack + (key,))
+        return _merge_nodes(base, node)
+
+
+def load(path: Path, resolver: "_Resolver | None" = None) -> Compose:
+    root = _root(path)
+    resolver = resolver or _Resolver()
+    compose = Compose(path=path, root=root)
+    for name in resolver.services(path):
+        compose.services[name] = _service(name, resolver.resolve(path, name))
+    return compose
+
+
+def _root(path: Path) -> Node:
     from .yamlite import load_path
 
-    root = load_path(path)
-    compose = Compose(path=path, root=root)
-    services = root.get("services")
-    if services is not None and services.kind == "mapping":
-        for name, node in services.items():
-            compose.services[name] = _service(name, node)
-    return compose
+    return load_path(path)

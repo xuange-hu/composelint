@@ -1,0 +1,4 @@
+services:
+  base:
+    privileged: true
+    network_mode: host

@@ -16,7 +16,7 @@ scanning.
 
 ```console
 $ composelint scan .
-composelint 0.2.0 · 1 files · 21 findings
+composelint 0.3.0 · 1 files · 21 findings
 tests/fixtures/docker-compose.yml
      4  W  CMP008  image `ghcr.io/acme/api` is not pinned to a version; the bytes you reviewed are not the bytes that will run next week.  [api]
      4  N  CMP012  no `user:` — the container runs as whatever the image defaults to, which is root for most public images.  [api]
@@ -143,10 +143,10 @@ health on a file it did not understand.
 
 ## Limits, stated plainly
 
-- `extends:` and `x-` anchor merges are not resolved. A service that inherits
-  `privileged: true` from an anchor will not be flagged. The reader sees aliases
-  as empty values on purpose — guessing what they expand to is how a scanner
-  starts lying.
+- `extends:` and `<<: *anchor` merges **are** resolved (same file, and
+  `extends: {file: …, service: …}`), because a service that inherits
+  `privileged: true` is privileged. A cycle raises instead of recursing forever.
+- `extends` over a URL, `include:`, and `profiles` are not handled.
 - Profiles are ignored: a service behind `profiles: [debug]` is scanned anyway.
   That is the safe direction to be wrong in, but it is wrong.
 - Only the compose file is read. `.env` values interpolated into `environment:`
@@ -158,8 +158,7 @@ health on a file it did not understand.
 ## Roadmap
 
 - [x] `--baseline` file, so a repo with pre-existing findings can gate on new ones
-- [ ] resolve `extends:` and anchors, then re-scan (the honest version of the
-      limitation above)
+- [x] resolve `extends:` and anchors, then re-scan
 - [ ] `composelint explain CMP002` with the escape path written out
 - [ ] `sysctls` / `ulimits` / `deploy` rules
 - [ ] GitHub Action on the marketplace

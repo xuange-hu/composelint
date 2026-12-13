@@ -1,0 +1,6 @@
+services:
+  api:
+    extends:
+      file: docker-compose.extends-parent.yml
+      service: base
+    image: ghcr.io/acme/api:1.4.2

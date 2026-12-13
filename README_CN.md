@@ -8,7 +8,7 @@
 
 ```console
 $ composelint scan .
-composelint 0.2.0 · 1 files · 21 findings
+composelint 0.3.0 · 1 files · 21 findings
 tests/fixtures/docker-compose.yml
      5  E  CMP001  `privileged: true` gives the container every capability and every host device; escaping it is one `mount` away.  [api]
     14  E  CMP002  the host runtime socket is mounted (/var/run/docker.sock); whoever controls this container controls the host daemon.  [api]
@@ -77,7 +77,8 @@ PyYAML 能正确解析 compose，然后把行号全丢掉；**没有行号的结
 
 ## 已知边界（说清楚，不假装）
 
-- `extends:` 与 `x-` 锚点合并不展开：从锚点继承来的 `privileged: true` 扫不出来。
+- `extends:` 与 `<<: *锚点` 合并**会**展开（同文件，以及 `extends: {file: …, service: …}`）：
+  继承了 `privileged: true` 的服务就是 privileged；成环则报错而不是无限递归。
 - `profiles` 被忽略：`debug` profile 下的服务照扫（这是"错在安全一侧"，但确实是错的）。
 - 只读 compose 文件：`${VAR}` 从 `.env` 插进来的值看不见（裸引用已豁免，不会误报）。
 - 15 条只是下限：`sysctls`、`ulimits`、`deploy.resources` 还没审。

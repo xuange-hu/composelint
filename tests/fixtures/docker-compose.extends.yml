@@ -1,0 +1,18 @@
+# Shared hardened base, inherited two ways: an anchor and `extends:`.
+x-base: &base
+  read_only: true
+  security_opt:
+    - no-new-privileges:true
+  user: "1000:1000"
+
+services:
+  api:
+    <<: *base
+    image: ghcr.io/acme/api:1.4.2
+    healthcheck:
+      test: ["CMD", "true"]
+
+  worker:
+    extends:
+      service: api
+    image: ghcr.io/acme/worker:1.4.2
