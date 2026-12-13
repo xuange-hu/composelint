@@ -1,0 +1,32 @@
+# Deliberately bad: one of every mistake this tool knows how to name.
+services:
+  api:
+    image: ghcr.io/acme/api
+    privileged: true
+    network_mode: host
+    pid: host
+    cap_add:
+      - SYS_ADMIN
+      - NET_RAW
+    security_opt:
+      - label:disable
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /etc/letsencrypt:/certs
+      - /:/host
+    environment:
+      DB_PASSWORD: Sup3rS3cretPassw0rd
+      LOG_LEVEL: debug
+      API_TOKEN: ${API_TOKEN}
+    ports:
+      - "5432:5432"
+      - "127.0.0.1:8080:8080"
+    devices:
+      - /dev/mem:/dev/mem
+    command: python -m acme.api
+
+  worker:
+    image: acme/worker:latest
+    user: root
+    depends_on:
+      - api

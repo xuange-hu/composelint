@@ -1,0 +1,21 @@
+services:
+  api:
+    image: ghcr.io/acme/api:1.4.2@sha256:9f2c1d5e8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c3d2e1f0a9b8c7d6e5f4a3b2c1d
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    user: "10001:10001"
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
+      interval: 30s
+    secrets:
+      - db_password
+    ports:
+      - "127.0.0.1:8080:8080"
+secrets:
+  db_password:
+    file: ./secrets/db_password

@@ -1,0 +1,57 @@
+# A stack that passes the gate: every boundary is set on purpose.
+name: acme
+
+services:
+  web:
+    image: ghcr.io/acme/web:1.8.0@sha256:4b1f0d7c2e9a8b6f5d4c3e2a1b0f9d8c7e6a5b4c3d2e1f0a9b8c7d6e5f4a3b2c
+    read_only: true
+    user: "10001:10001"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp
+    environment:
+      APP_ENV: production
+      DATABASE_URL: ${DATABASE_URL}
+    secrets:
+      - db_password
+    ports:
+      - "127.0.0.1:8080:8080"
+    healthcheck:
+      test: ["CMD", "/app/bin/healthcheck"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16.4@sha256:1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b
+    read_only: true
+    user: "999:999"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp
+      - /var/run/postgresql
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+
+volumes:
+  db_data:
+
+secrets:
+  db_password:
+    file: ./secrets/db_password
