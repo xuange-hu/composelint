@@ -1,0 +1,369 @@
+{
+  "version": 1,
+  "accepted": [
+    {
+      "fingerprint": "42da62894b650897",
+      "rule": "db-password-assignment",
+      "uri": "docs/rules.md",
+      "level": "warning",
+      "message": "Database password assignment (confidence=likely, entropy=3.68, masked=Sup3************rd); bucket:docs"
+    },
+    {
+      "fingerprint": "05a9c85d2403bafc",
+      "rule": "DRC011",
+      "uri": "examples/stack/docker-compose.yml",
+      "level": "note",
+      "message": "service `db` has no restart policy"
+    },
+    {
+      "fingerprint": "6c9536410e54dcc3",
+      "rule": "DRC011",
+      "uri": "examples/stack/docker-compose.yml",
+      "level": "note",
+      "message": "service `web` has no restart policy"
+    },
+    {
+      "fingerprint": "a1c7e3b9d8ad4d98",
+      "rule": "CMP001",
+      "uri": "tests/fixtures/docker-compose.extends-child.yml",
+      "level": "error",
+      "message": "`privileged: true` gives the container every capability and every host device; escaping it is one `mount` away."
+    },
+    {
+      "fingerprint": "3f34869f2c5f63ad",
+      "rule": "CMP004",
+      "uri": "tests/fixtures/docker-compose.extends-child.yml",
+      "level": "warning",
+      "message": "`network_mode: host` removes network isolation: the container can reach every loopback-only service on the host."
+    },
+    {
+      "fingerprint": "6508432d6274d820",
+      "rule": "CMP007",
+      "uri": "tests/fixtures/docker-compose.extends-child.yml",
+      "level": "warning",
+      "message": "without `no-new-privileges:true`, a setuid binary inside the image can raise privileges after the process dropped them."
+    },
+    {
+      "fingerprint": "97bf8d7dc4c14bc2",
+      "rule": "CMP012",
+      "uri": "tests/fixtures/docker-compose.extends-child.yml",
+      "level": "note",
+      "message": "no `user:` — the uid is whatever the image defaults to, so the answer changes silently when the tag does."
+    },
+    {
+      "fingerprint": "7a909bc9e8c6b52b",
+      "rule": "CMP013",
+      "uri": "tests/fixtures/docker-compose.extends-child.yml",
+      "level": "note",
+      "message": "no healthcheck; a wedged process and a working one look identical to the orchestrator."
+    },
+    {
+      "fingerprint": "8832a2cb007725c9",
+      "rule": "CMP014",
+      "uri": "tests/fixtures/docker-compose.extends-child.yml",
+      "level": "note",
+      "message": "the container filesystem is writable, so a compromised process can drop a payload on disk."
+    },
+    {
+      "fingerprint": "481cbec60edaa1e0",
+      "rule": "CMP001",
+      "uri": "tests/fixtures/docker-compose.extends-parent.yml",
+      "level": "error",
+      "message": "`privileged: true` gives the container every capability and every host device; escaping it is one `mount` away."
+    },
+    {
+      "fingerprint": "b7fbe803a920f39e",
+      "rule": "CMP004",
+      "uri": "tests/fixtures/docker-compose.extends-parent.yml",
+      "level": "warning",
+      "message": "`network_mode: host` removes network isolation: the container can reach every loopback-only service on the host."
+    },
+    {
+      "fingerprint": "bb90e4efab963fcd",
+      "rule": "CMP007",
+      "uri": "tests/fixtures/docker-compose.extends-parent.yml",
+      "level": "warning",
+      "message": "without `no-new-privileges:true`, a setuid binary inside the image can raise privileges after the process dropped them."
+    },
+    {
+      "fingerprint": "5a4a14a57a2cd8f1",
+      "rule": "CMP012",
+      "uri": "tests/fixtures/docker-compose.extends-parent.yml",
+      "level": "note",
+      "message": "no `user:` — the uid is whatever the image defaults to, so the answer changes silently when the tag does."
+    },
+    {
+      "fingerprint": "831fc7b3327a72d7",
+      "rule": "CMP013",
+      "uri": "tests/fixtures/docker-compose.extends-parent.yml",
+      "level": "note",
+      "message": "no healthcheck; a wedged process and a working one look identical to the orchestrator."
+    },
+    {
+      "fingerprint": "43acf180154b2d77",
+      "rule": "CMP014",
+      "uri": "tests/fixtures/docker-compose.extends-parent.yml",
+      "level": "note",
+      "message": "the container filesystem is writable, so a compromised process can drop a payload on disk."
+    },
+    {
+      "fingerprint": "dfe1778c5784afde",
+      "rule": "db-password-assignment",
+      "uri": "tests/fixtures/docker-compose.secrets.yml",
+      "level": "note",
+      "message": "Database password assignment (confidence=likely, entropy=3.26, masked=file************is); bucket:test"
+    },
+    {
+      "fingerprint": "e5ad9cd835673d22",
+      "rule": "CMP002",
+      "uri": "tests/fixtures/docker-compose.standard-mounts.yml",
+      "level": "error",
+      "message": "the host runtime socket is mounted (/var/run/docker.sock); whoever controls this container controls the host daemon."
+    },
+    {
+      "fingerprint": "569accc3b22a34b6",
+      "rule": "CMP001",
+      "uri": "tests/fixtures/docker-compose.yml",
+      "level": "error",
+      "message": "`privileged: true` gives the container every capability and every host device; escaping it is one `mount` away."
+    },
+    {
+      "fingerprint": "a27e64bb47b6d287",
+      "rule": "CMP002",
+      "uri": "tests/fixtures/docker-compose.yml",
+      "level": "error",
+      "message": "the host runtime socket is mounted (/var/run/docker.sock); whoever controls this container controls the host daemon."
+    },
+    {
+      "fingerprint": "bb2a6ae07105de2a",
+      "rule": "CMP003",
+      "uri": "tests/fixtures/docker-compose.yml",
+      "level": "error",
+      "message": "the host filesystem root is bind-mounted into the container."
+    },
+    {
+      "fingerprint": "0cb2fe1aa26a552c",
+      "rule": "CMP004",
+      "uri": "tests/fixtures/docker-compose.yml",
+      "level": "warning",
+      "message": "`network_mode: host` removes network isolation: the container can reach every loopback-only service on the host."
+    },
+    {
+      "fingerprint": "b278b0311536882a",
+      "rule": "CMP005",
+      "uri": "tests/fixtures/docker-compose.yml",
+      "level": "warning",
+      "message": "`pid: host` shares the host namespace; the container can see and signal processes outside it."
+    },
+    {
+      "fingerprint": "585064fdaaa673a0",
+      "rule": "CMP006",
+      "uri": "tests/fixtures/docker-compose.yml",
+      "level": "note",
+      "message": "`cap_add: NET_RAW` is not in the known-safe list; confirm the service needs it."
+    },
+    {
+      "fingerprint": "78ef0ad61ae840b4",
+      "rule": "CMP006",
+      "uri": "tests/fixtures/docker-compose.yml",
+      "level": "error",
+      "message": "`cap_add: SYS_ADMIN` is close to `privileged` — it grants full control."
+    },
+    {
+      "fingerprint": "153b0c9b7d7db5cd",
+      "rule": "CMP007",
+      "uri": "tests/fixtures/docker-compose.yml",
+      "level": "warning",
+      "message": "without `no-new-privileges:true`, a setuid binary inside the image can raise privileges after the process dropped them."
+    },
+    {
+      "fingerprint": "d6834607eb9051d0",
+      "rule": "CMP008",
+      "uri": "tests/fixtures/docker-compose.yml",
+      "level": "warning",
+      "message": "image `acme/worker:latest` is not pinned to a version; the bytes you reviewed are not the bytes that will run next week."
+    },
+    {
+      "fingerprint": "54ad523130a8833d",
+      "rule": "CMP008",
+      "uri": "tests/fixtures/docker-compose.yml",
+      "level": "warning",
+      "message": "image `ghcr.io/acme/api` is not pinned to a version; the bytes you reviewed are not the bytes that will run next week."
+    },
+    {
+      "fingerprint": "bf61f48f834db6e0",
+      "rule": "CMP009",
+      "uri": "tests/fixtures/docker-compose.yml",
+      "level": "error",
+      "message": "`DB_PASSWORD` holds a literal secret in the compose file; it lands in image config, in `docker inspect`, and in the git history."
+    },
+    {
+      "fingerprint": "0b652075005bdd39",
+      "rule": "CMP010",
+      "uri": "tests/fixtures/docker-compose.yml",
+      "level": "warning",
+      "message": "postgres is published on every interface (5432:5432); it is reachable from the LAN, not just the host."
+    },
+    {
+      "fingerprint": "2d85a89585b5757f",
+      "rule": "CMP011",
+      "uri": "tests/fixtures/docker-compose.yml",
+      "level": "error",
+      "message": "host path `/etc/letsencrypt` is mounted read-write; a compromised process can rewrite host config."
+    },
+    {
+      "fingerprint": "d4974fcac39d3c55",
+      "rule": "CMP012",
+      "uri": "tests/fixtures/docker-compose.yml",
+      "level": "note",
+      "message": "no `user:` — the uid is whatever the image defaults to, so the answer changes silently when the tag does."
+    },
+    {
+      "fingerprint": "9b567b9dd5fde4bd",
+      "rule": "CMP012",
+      "uri": "tests/fixtures/docker-compose.yml",
+      "level": "warning",
+      "message": "the service is explicitly run as `root`."
+    },
+    {
+      "fingerprint": "945d51554102992a",
+      "rule": "CMP013",
+      "uri": "tests/fixtures/docker-compose.yml",
+      "level": "note",
+      "message": "no healthcheck; a wedged process and a working one look identical to the orchestrator."
+    },
+    {
+      "fingerprint": "2c750d6c9a555685",
+      "rule": "CMP014",
+      "uri": "tests/fixtures/docker-compose.yml",
+      "level": "note",
+      "message": "the container filesystem is writable, so a compromised process can drop a payload on disk."
+    },
+    {
+      "fingerprint": "8ccf66807d8c48eb",
+      "rule": "CMP015",
+      "uri": "tests/fixtures/docker-compose.yml",
+      "level": "warning",
+      "message": "host device passed through (`/dev/mem:/dev/mem`); devices are kernel surfaces, not files."
+    },
+    {
+      "fingerprint": "ed6fe462269f06b2",
+      "rule": "DRC001",
+      "uri": "tests/fixtures/docker-compose.yml",
+      "level": "error",
+      "message": "service `api` is privileged: all capabilities and host devices"
+    },
+    {
+      "fingerprint": "945ca0b341286277",
+      "rule": "DRC002",
+      "uri": "tests/fixtures/docker-compose.yml",
+      "level": "error",
+      "message": "service `api` uses the host network namespace"
+    },
+    {
+      "fingerprint": "5471f390796fd8b2",
+      "rule": "DRC003",
+      "uri": "tests/fixtures/docker-compose.yml",
+      "level": "error",
+      "message": "service `api` sets pid: host, sharing a host namespace"
+    },
+    {
+      "fingerprint": "c5fa2c8f6d6080b9",
+      "rule": "DRC004",
+      "uri": "tests/fixtures/docker-compose.yml",
+      "level": "error",
+      "message": "service `api` bind-mounts host path `/etc/letsencrypt`"
+    },
+    {
+      "fingerprint": "c25d5ad43c4f76a4",
+      "rule": "DRC004",
+      "uri": "tests/fixtures/docker-compose.yml",
+      "level": "error",
+      "message": "service `api` mounts the Docker socket; that is root on the host"
+    },
+    {
+      "fingerprint": "fec9f14f709da2fe",
+      "rule": "DRC005",
+      "uri": "tests/fixtures/docker-compose.yml",
+      "level": "error",
+      "message": "service `api` adds SYS_ADMIN, which defeats containment"
+    },
+    {
+      "fingerprint": "20eabdb21b707de0",
+      "rule": "DRC006",
+      "uri": "tests/fixtures/docker-compose.yml",
+      "level": "note",
+      "message": "service `api` does not set no-new-privileges"
+    },
+    {
+      "fingerprint": "319b3762148bfabf",
+      "rule": "DRC006",
+      "uri": "tests/fixtures/docker-compose.yml",
+      "level": "note",
+      "message": "service `worker` does not set no-new-privileges"
+    },
+    {
+      "fingerprint": "1a680413c8035476",
+      "rule": "DRC007",
+      "uri": "tests/fixtures/docker-compose.yml",
+      "level": "error",
+      "message": "service `api` sets DB_PASSWORD to a literal value"
+    },
+    {
+      "fingerprint": "ba2b7b77b16ae731",
+      "rule": "DRC008",
+      "uri": "tests/fixtures/docker-compose.yml",
+      "level": "warning",
+      "message": "service `api` publishes 5432 on every interface (0.0.0.0)"
+    },
+    {
+      "fingerprint": "18c5c31858711cef",
+      "rule": "DRC009",
+      "uri": "tests/fixtures/docker-compose.yml",
+      "level": "note",
+      "message": "service `api` uses `ghcr.io/acme/api` with no tag, which means :latest"
+    },
+    {
+      "fingerprint": "6977cb4bf0efe547",
+      "rule": "DRC009",
+      "uri": "tests/fixtures/docker-compose.yml",
+      "level": "note",
+      "message": "service `worker` uses `acme/worker:latest` (:latest)"
+    },
+    {
+      "fingerprint": "26279bdaa42199b8",
+      "rule": "DRC010",
+      "uri": "tests/fixtures/docker-compose.yml",
+      "level": "note",
+      "message": "service `api` has a writable root filesystem"
+    },
+    {
+      "fingerprint": "fee1ccf5ff1dcc0a",
+      "rule": "DRC010",
+      "uri": "tests/fixtures/docker-compose.yml",
+      "level": "note",
+      "message": "service `worker` has a writable root filesystem"
+    },
+    {
+      "fingerprint": "15201ff4ffc1a946",
+      "rule": "DRC011",
+      "uri": "tests/fixtures/docker-compose.yml",
+      "level": "note",
+      "message": "service `api` has no restart policy"
+    },
+    {
+      "fingerprint": "b61664080c712fe0",
+      "rule": "DRC011",
+      "uri": "tests/fixtures/docker-compose.yml",
+      "level": "note",
+      "message": "service `worker` has no restart policy"
+    },
+    {
+      "fingerprint": "1fb1d1f5e4de5cf0",
+      "rule": "db-password-assignment",
+      "uri": "tests/fixtures/docker-compose.yml",
+      "level": "note",
+      "message": "Database password assignment (confidence=likely, entropy=3.68, masked=Sup3************rd); bucket:test"
+    }
+  ]
+}

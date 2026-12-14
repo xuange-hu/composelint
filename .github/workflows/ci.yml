@@ -48,6 +48,19 @@ jobs:
         with:
           sarif_file: composelint.sarif
 
+  fleet:
+    # Dogfood: every engine in the fleet, against this repository, with a
+    # committed baseline. Fixtures are meant to be broken; anything new is not.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install "git+https://github.com/xuange-hu/seclint@v1"
+      - name: The whole fleet, on this repo
+        run: seclint scan . --baseline .seclint-baseline.json --fail-on error
+
   packaging:
     runs-on: ubuntu-latest
     steps:
